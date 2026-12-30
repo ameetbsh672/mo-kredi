@@ -1,56 +1,42 @@
-# Welcome to your Expo app 👋
+# Mo Kredi
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Offline hire purchase checker for Mauritius. It works out the real yearly rate of a deal from the shop's figures, compares it with the 12% cap, and tracks the payments.
 
-## Get started
+- `npx expo start --go --lan` runs it in Expo Go (SDK 58)
+- `npm test` checks the calculations
+- `npm run typecheck` and `npm run lint`
 
-1. Install dependencies
+`src/lib/deal.ts` holds all the calculations and the saved data shape. `src/lib/rules.ts` holds every number that comes from the law.
 
-   ```bash
-   npm install
-   ```
+<!-- screenshots:start -->
+<table>
+  <tr>
+    <td align="center" valign="top"><img src="docs/screenshots/check.png" width="240" alt="The real yearly rate"><br>The real yearly rate</td>
+    <td align="center" valign="top"><img src="docs/screenshots/tracker.png" width="240" alt="Payments and the halfway point"><br>Payments and the halfway point</td>
+    <td align="center" valign="top"><img src="docs/screenshots/compare.png" width="240" alt="Deals side by side"><br>Deals side by side</td>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><img src="docs/screenshots/rights.png" width="240" alt="Your rights, with sections"><br>Your rights, with sections</td>
+  </tr>
+</table>
 
-2. Start the app
+<sub>Rendered in a browser. System controls look different on a phone.</sub>
+<!-- screenshots:end -->
 
-   ```bash
-   npx expo start
-   ```
+## How open questions were settled
 
-In the output, you'll find options to open the app in a
+Read in the [Act](https://www.mra.mu/download/TheHirePurchaseAndCreditSaleAct1964.pdf) (amended to August 2025) and the [Regulations 2000](https://www.mcci.org/media/35807/hire-purchase-and-credit-sale-charges-regulations-2000.pdf):
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- **Nominal rate.** The First Schedule of the Regulations defines the monthly rate as APR / 12, so the yearly rate is the monthly rate × 12.
+- **Half the price** means half the hire purchase price: deposit, price and charges together (sections 2, 4(6) and 11).
+- **Fees.** Section 4(5) and (6) say the price may not include other costs or fees, except late charges and legal costs. Installation is separate (section 19). The app shows the rate with and without fees and tells the buyer to ask what they are for.
+- **Late charge:** the cap plus 2 points a year on the overdue amount (regulation 7).
+- **Ending early:** a hirer who keeps the goods pays the rest of the price without the remaining charges (section 5(5)). The app estimates that amount.
+- **12% cap:** no later change was found on 30 December 2026. This is a web search, not a check of every Government Gazette.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Before a release build
 
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- Ask the consumer protection unit whether 12% is still the cap, and have someone who knows the law check `src/lib/i18n.ts` (the `r_` texts).
+- Have a fluent speaker check the Kreol in `src/lib/i18n.ts`.
+- `app.json` blocks the `INTERNET` permission. A development build needs it to reach Metro, so remove that line for one.
+- In Google Play's financial features declaration, describe the app as information only. It offers no credit.
